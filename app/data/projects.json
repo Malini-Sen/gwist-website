@@ -1,0 +1,31 @@
+{
+  "projects": [
+    {
+      "id": "campus-study-buddy",
+      "category": "Sample Project",
+      "title": "Campus Study Buddy",
+      "description": "Placeholder project card styled identically to the existing Events and Research pages. Replace with your real project title, description, image, and link.",
+      "tags": ["Next.js", "Python", "LLMs"],
+      "gradient": "linear-gradient(135deg, #0d6d6e 0%, #2E3538 100%)",
+      "link": "#"
+    },
+    {
+      "id": "women-in-stem-archive",
+      "category": "Sample Project",
+      "title": "Women in STEM Archive",
+      "description": "Placeholder project card showing how multiple community builds will appear on the new /projects tab without changing any existing page UI.",
+      "tags": ["React", "Tailwind", "Data Viz"],
+      "gradient": "linear-gradient(135deg, #2E3538 0%, #584c3d 100%)",
+      "link": "#"
+    },
+    {
+      "id": "health-equity-dashboard",
+      "category": "Sample Project",
+      "title": "Health Equity Dashboard",
+      "description": "Placeholder card for upcoming club projects. Replace with your real projects, links, and photos whenever ready.",
+      "tags": ["Streamlit", "Open Data"],
+      "gradient": "linear-gradient(135deg, #2a5f5d 0%, #0d6d6e 100%)",
+      "link": "#"
+    }
+  ]
+}

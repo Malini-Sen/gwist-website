@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { Calendar, MapPin, Clock, Users, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import eventsData from "../data/events.json";
 
 interface Event {
@@ -28,8 +28,11 @@ const categoryImages = {
   networking: "/images/events/networking-default.jpg",
 };
 
+const CLONE_COUNT = 3;
+const GAP_PX = 24;
+
 export default function EventsPage() {
-  const [filter, setFilter] = useState<string>("all");
+  const [filter] = useState<string>("all");
 
   const events = eventsData.events as Event[];
 
@@ -37,6 +40,90 @@ export default function EventsPage() {
     filter === "all"
       ? events
       : events.filter((event) => event.category === filter);
+
+  const total = filteredEvents.length;
+  const cloneCount = Math.min(CLONE_COUNT, total);
+  const canLoop = total > 1;
+
+  const [trackIndex, setTrackIndex] = useState(canLoop ? cloneCount : 0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(3);
+  const [cardWidth, setCardWidth] = useState(0);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+
+  const clonedEvents = canLoop
+    ? [
+        ...filteredEvents.slice(-cloneCount),
+        ...filteredEvents,
+        ...filteredEvents.slice(0, cloneCount),
+      ]
+    : filteredEvents;
+
+  const measure = useCallback(() => {
+    const vw = window.innerWidth;
+    const count = vw >= 1024 ? 3 : vw >= 768 ? 2 : 1;
+    setVisibleCount(count);
+    if (viewportRef.current) {
+      const width = viewportRef.current.clientWidth;
+      setCardWidth((width - GAP_PX * (count - 1)) / count);
+    }
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    return () => window.removeEventListener("resize", measure);
+  }, [measure]);
+
+  const slideStep = useCallback(
+    (delta: number) => {
+      if (!canLoop || isAnimating) return;
+      setIsAnimating(true);
+      setTrackIndex((prev) => prev + delta);
+    },
+    [canLoop, isAnimating]
+  );
+
+  const jumpToEvent = useCallback(
+    (logicalIdx: number) => {
+      if (!canLoop || isAnimating) return;
+      setIsAnimating(true);
+      setTrackIndex(cloneCount + logicalIdx);
+    },
+    [canLoop, isAnimating, cloneCount]
+  );
+
+  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
+    if (e.target !== trackRef.current || e.propertyName !== "transform") return;
+    setIsAnimating(false);
+    if (trackIndex >= cloneCount + total) {
+      setTrackIndex((prev) => prev - total);
+    } else if (trackIndex < cloneCount) {
+      setTrackIndex((prev) => prev + total);
+    }
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") slideStep(1);
+      if (e.key === "ArrowLeft") slideStep(-1);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [slideStep]);
+
+  const logicalIndex = canLoop
+    ? (((trackIndex - cloneCount) % total) + total) % total
+    : 0;
+
+  const translateX = cardWidth > 0 ? trackIndex * (cardWidth + GAP_PX) : 0;
+
+  const resolveImageSrc = (event: Event) => {
+    const raw = event.imagePath || categoryImages[event.category];
+    if (raw.startsWith("http") || raw.startsWith("/")) return raw;
+    return `/${raw}`;
+  };
 
   return (
     <div className="min-h-screen bg-[#f5f1eb]">
@@ -84,51 +171,130 @@ export default function EventsPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredEvents.map((event) => {
-                const imageSrc = event.imagePath || categoryImages[event.category];
-                return (
-                  <div
-                    key={event.id}
-                    className="group relative h-full"
+            <div className="relative">
+              <div
+                ref={viewportRef}
+                className="overflow-hidden py-4 -my-4 px-1 -mx-1"
+              >
+                <div
+                  ref={trackRef}
+                  onTransitionEnd={handleTransitionEnd}
+                  className="flex items-stretch will-change-transform"
+                  style={{
+                    gap: `${GAP_PX}px`,
+                    transform: `translate3d(-${translateX}px, 0, 0)`,
+                    transition: isAnimating
+                      ? "transform 650ms cubic-bezier(0.25, 0.8, 0.25, 1)"
+                      : "none",
+                  }}
+                >
+                  {clonedEvents.map((event, idx) => {
+                    const imageSrc = resolveImageSrc(event);
+                    return (
+                      <div
+                        key={`${event.id}-${idx}`}
+                        className="group relative flex-shrink-0"
+                        style={{
+                          width:
+                            cardWidth > 0
+                              ? `${cardWidth}px`
+                              : `calc((100% - ${GAP_PX * (visibleCount - 1)}px) / ${visibleCount})`,
+                        }}
+                      >
+                        <div className="relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 h-full flex flex-col">
+                          <div className="relative h-48 overflow-hidden flex-shrink-0">
+                            <img
+                              src={imageSrc}
+                              alt={event.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+                            <div className="absolute top-4 left-4">
+                              <span className="text-white text-xs font-bold uppercase tracking-wider select-none drop-shadow-lg">
+                                {event.category}
+                              </span>
+                            </div>
+                            <div className="absolute bottom-0 left-0 right-0 p-6">
+                              <h3 className="font-serif text-2xl font-bold text-white leading-tight line-clamp-2">
+                                {event.title}
+                              </h3>
+                            </div>
+                          </div>
+                          <div className="p-6 flex flex-col grow">
+                            <p className="text-gray-700 text-sm leading-relaxed mb-6 line-clamp-3">
+                              {event.description}
+                            </p>
+                            <div className="flex-1" />
+                            <a
+                              href={`/events/${event.id}`}
+                              className="w-full bg-[#2E3538] text-white hover:bg-[#0d6d6e] py-3.5 px-6 font-semibold flex items-center justify-center group mt-auto transition-colors duration-300 rounded-xl cursor-pointer"
+                            >
+                              <span className="relative inline-flex items-center">
+                                Explore
+                              </span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {canLoop && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => slideStep(-1)}
+                    aria-label="Previous event"
+                    className="hidden sm:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-gray-200/80 text-[#2E3538] hover:bg-[#0d6d6e] hover:text-white hover:border-[#0d6d6e] items-center justify-center transition-colors duration-200 cursor-pointer"
                   >
-                    <div className="relative bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 h-full flex flex-col">
-                      <div className="relative h-48 overflow-hidden flex-shrink-0">
-                        <img 
-                          src={imageSrc} 
-                          alt={event.title}
-                          className="w-full h-full object-cover"
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => slideStep(1)}
+                    aria-label="Next event"
+                    className="hidden sm:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white shadow-lg border border-gray-200/80 text-[#2E3538] hover:bg-[#0d6d6e] hover:text-white hover:border-[#0d6d6e] items-center justify-center transition-colors duration-200 cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+
+                  <div className="mt-8 flex items-center justify-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => slideStep(-1)}
+                      aria-label="Previous event"
+                      className="sm:hidden w-9 h-9 rounded-full bg-white shadow border border-gray-200 text-[#2E3538] flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <div className="flex items-center gap-2">
+                      {filteredEvents.map((event, idx) => (
+                        <button
+                          key={event.id}
+                          type="button"
+                          onClick={() => jumpToEvent(idx)}
+                          aria-label={`Go to slide ${idx + 1}: ${event.title}`}
+                          className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                            idx === logicalIndex
+                              ? "w-7 bg-[#0d6d6e]"
+                              : "w-2.5 bg-[#2E3538]/25 hover:bg-[#0d6d6e]/60"
+                          }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-                        <div className="absolute top-4 left-4">
-                          <span className="text-white text-xs font-bold uppercase tracking-wider select-none drop-shadow-lg">
-                            {event.category}
-                          </span>
-                        </div>
-                        <div className="absolute bottom-0 left-0 right-0 p-6">
-                          <h3 className="font-serif text-2xl font-bold text-white leading-tight line-clamp-2">
-                            {event.title}
-                          </h3>
-                        </div>
-                      </div>
-                      <div className="p-6 flex flex-col grow">
-                        <p className="text-gray-700 text-sm leading-relaxed mb-6 line-clamp-3">
-                          {event.description}
-                        </p>
-                        <div className="flex-1" />
-                        <a
-                          href={`/events/${event.id}`}
-                          className="w-full bg-[#2E3538] text-white hover:bg-[#0d6d6e] py-3.5 px-6 font-semibold flex items-center justify-center group mt-auto transition-colors duration-300 rounded-xl cursor-pointer"
-                        >
-                          <span className="relative inline-flex items-center">
-                            Explore
-                          </span>
-                        </a>
-                      </div>
+                      ))}
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => slideStep(1)}
+                      aria-label="Next event"
+                      className="sm:hidden w-9 h-9 rounded-full bg-white shadow border border-gray-200 text-[#2E3538] flex items-center justify-center cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
-                );
-              })}
+                </>
+              )}
             </div>
           )}
         </div>

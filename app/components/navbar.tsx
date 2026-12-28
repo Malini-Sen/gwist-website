@@ -65,6 +65,7 @@ const Navbar = () => {
     () => [
       { name: "Home", href: "/" },
       { name: "Events", href: "/events" },
+      { name: "Projects", href: "/projects" },
       { name: "Research", href: "/research" },
       { name: "Contact", href: "/contact" },
     ],

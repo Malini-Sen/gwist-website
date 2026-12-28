@@ -45,6 +45,12 @@ const Footer = () => {
                   Events
                 </Link>
                 <Link
+                  href="/projects"
+                  className="text-[#D6C3A9] hover:text-white transition-colors"
+                >
+                  Projects
+                </Link>
+                <Link
                   href="/research"
                   className="text-[#D6C3A9] hover:text-white transition-colors"
                 >
