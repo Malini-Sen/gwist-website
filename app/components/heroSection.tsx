@@ -18,7 +18,7 @@ const HeroSection = () => {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
 
           {/* LOGO SIDE */}
-          <div className="flex justify-center lg:justify-start mt-20">
+          <div className="flex justify-center lg:justify-end mt-20">
             <AnimatePresence>
               {!isDocked && (
                 <motion.div
@@ -27,9 +27,9 @@ const HeroSection = () => {
                   exit={{ opacity: 0 }}
                   transition={{ type: "spring", stiffness: 120, damping: 20 }}
                   style={{ transformOrigin: "top left" }}
-                  className="relative"
+                  className="relative max-w-full"
                 >
-                  <AnimatedLogo className="w-96 md:w-[28rem] lg:w-[32rem] h-auto" />
+                  <AnimatedLogo className="w-96 md:w-[30rem] lg:w-[36rem] xl:w-[40rem] max-w-full h-auto" />
                   <motion.p
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
