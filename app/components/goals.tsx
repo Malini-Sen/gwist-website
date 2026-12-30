@@ -22,12 +22,18 @@ const Goals = () => {
     if (!container) return;
 
     const cards = container.querySelectorAll("[data-goal-card]");
-    if (cards[index]) {
+    const card = cards[index] as HTMLElement | undefined;
+    if (card) {
       isScrollingRef.current = true;
-      cards[index].scrollIntoView({
+      const containerRect = container.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const targetLeft =
+        container.scrollLeft +
+        (cardRect.left - containerRect.left) -
+        (container.clientWidth - cardRect.width) / 2;
+      container.scrollTo({
+        left: targetLeft,
         behavior,
-        block: "nearest",
-        inline: "center",
       });
       setActiveIndex(index);
       
