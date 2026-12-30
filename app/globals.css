@@ -203,3 +203,144 @@ body {
   left: 60%;
   animation-delay: 3s;
 }
+
+/* Animated GWiST hero logo */
+@keyframes gwistWirePulseLong {
+  0% {
+    stroke-dashoffset: 72;
+  }
+  100% {
+    stroke-dashoffset: -260;
+  }
+}
+
+@keyframes gwistWirePulseShort {
+  0% {
+    stroke-dashoffset: 87;
+  }
+  100% {
+    stroke-dashoffset: -260;
+  }
+}
+
+@keyframes gwistNodeHaloBloom {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: scale(0.8);
+  }
+  26% {
+    opacity: 0.8;
+    transform: scale(1.28);
+  }
+  46% {
+    opacity: 0.42;
+    transform: scale(1.04);
+  }
+  70% {
+    opacity: 0.1;
+    transform: scale(0.84);
+  }
+}
+
+@keyframes gwistNodeCoreBloom {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  26% {
+    opacity: 0.96;
+  }
+  46% {
+    opacity: 0.48;
+  }
+  70% {
+    opacity: 0.14;
+  }
+}
+
+@keyframes gwistEyeLidSlow {
+  0%,
+  62%,
+  67%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.1);
+  }
+  63.8%,
+  65.2% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes gwistLashDropSlow {
+  0%,
+  62%,
+  67%,
+  100% {
+    transform: rotate(0deg) translate(0px, 0px);
+  }
+  63.8%,
+  65.2% {
+    transform: rotate(-30deg) translate(-0.8px, 2.4px);
+  }
+}
+
+@keyframes gwistEyeSlitSlow {
+  0%,
+  62%,
+  67%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0.88;
+  }
+  63.8%,
+  65.2% {
+    transform: scaleY(0.08);
+    opacity: 0.2;
+  }
+}
+
+.gwist-wire-bolt {
+  stroke-dasharray: 72 260;
+  opacity: 1;
+  animation: gwistWirePulseLong 6.2s linear infinite;
+}
+
+.gwist-wire-bolt-short {
+  stroke-dasharray: 87 260;
+  opacity: 1;
+  animation: gwistWirePulseShort 5.8s linear infinite;
+}
+
+.gwist-spark-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gwistNodeHaloBloom 6.4s ease-in-out infinite;
+}
+
+.gwist-spark-core {
+  animation: gwistNodeCoreBloom 6.4s ease-in-out infinite;
+}
+
+.gwist-eye-lid-slow {
+  transform-origin: 521px 94px;
+  animation: gwistEyeLidSlow 7.8s ease-in-out infinite;
+}
+
+.gwist-eye-lash-slow {
+  transform-origin: 524px 97px;
+  animation: gwistLashDropSlow 7.8s ease-in-out infinite;
+}
+
+.gwist-eye-slit-slow {
+  transform-origin: 527.5px 96.5px;
+  animation: gwistEyeSlitSlow 7.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gwist-logo-anim {
+    display: none;
+  }
+}

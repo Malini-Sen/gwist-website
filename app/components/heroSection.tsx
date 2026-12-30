@@ -2,9 +2,9 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import HeroBackground from "./HeroBackground";
+import AnimatedLogo from "./AnimatedLogo";
 import useLogoDocked from "../../hooks/useLogoDocked";
 
 const HeroSection = () => {
@@ -29,14 +29,7 @@ const HeroSection = () => {
                   style={{ transformOrigin: "top left" }}
                   className="relative"
                 >
-                  <Image
-                    src="/logo.png"
-                    alt="GWiST - Girls and Women in STEM"
-                    width={520}
-                    height={420}
-                    className="w-96 md:w-[28rem] lg:w-[32rem] h-auto"
-                    priority
-                  />
+                  <AnimatedLogo className="w-96 md:w-[28rem] lg:w-[32rem] h-auto" />
                   <motion.p
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
