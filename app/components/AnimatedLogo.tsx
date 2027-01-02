@@ -91,9 +91,13 @@ const MAJOR_NODES = [
 
 interface AnimatedLogoProps {
   className?: string;
+  eyeBgColor?: string;
 }
 
-const AnimatedLogo = ({ className = "" }: AnimatedLogoProps) => {
+const AnimatedLogo = ({
+  className = "",
+  eyeBgColor = "#f5f1eb",
+}: AnimatedLogoProps) => {
   const uid = useId().replace(/:/g, "");
 
   return (
@@ -274,7 +278,7 @@ const AnimatedLogo = ({ className = "" }: AnimatedLogoProps) => {
             rx={3.9}
             ry={1.75}
             transform="rotate(-8 527.5 96.5)"
-            fill="#f5f1eb"
+            fill={eyeBgColor}
           />
           <circle
             className="gwist-eye-slit-slow"
@@ -294,7 +298,7 @@ const AnimatedLogo = ({ className = "" }: AnimatedLogoProps) => {
           <path
             className="gwist-eye-lid-slow"
             d="M515 91.5 L524.5 94 L524 97 L515 95 Z"
-            fill="#f5f1eb"
+            fill={eyeBgColor}
           />
         </g>
 

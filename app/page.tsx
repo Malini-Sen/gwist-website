@@ -8,7 +8,7 @@ import Footer from "./components/footer";
 const HomePage = () => {
   return (
     <div>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-[#0F1D28]">
         <Navbar />
         <HeroSection />
       </div>

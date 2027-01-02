@@ -100,7 +100,7 @@ const Navbar = () => {
 
   // ─── MOBILE ────────────────────────────────────────────────────────────────
   if (isMobile) {
-    const mobileGlassActive = scrolled || !isHome;
+    const mobileGlassActive = scrolled || !isHome || mobileMenuOpen;
 
     return (
       <header className="fixed top-0 left-0 right-0 z-50 p-3">
@@ -116,7 +116,11 @@ const Navbar = () => {
             <motion.button
               onClick={toggleMobileMenu}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              className="p-2 rounded-xl text-gray-800 hover:bg-white/40 transition-colors"
+              className={`p-2 rounded-xl transition-colors ${
+                mobileGlassActive
+                  ? "text-gray-800 hover:bg-white/40"
+                  : "text-gray-100 hover:bg-white/10"
+              }`}
               whileTap={{ scale: 0.9 }}
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -189,7 +193,9 @@ const Navbar = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.22 }}
-                    className="text-sm font-semibold uppercase tracking-widest text-gray-800"
+                    className={`text-sm font-semibold uppercase tracking-widest ${
+                      mobileGlassActive ? "text-gray-800" : "text-gray-100"
+                    }`}
                   >
                     GWiST
                   </motion.span>
@@ -277,12 +283,18 @@ const Navbar = () => {
               <Link
                 key={link.name}
                 href={link.href}
-                className={`text-sm font-medium tracking-wide transition-colors duration-300 hover:text-teal-700 relative group ${
-                  isDocked ? "text-gray-800" : "text-gray-700"
+                className={`text-sm font-medium tracking-wide transition-colors duration-300 relative group ${
+                  isDocked
+                    ? "text-gray-800 hover:text-teal-700"
+                    : "text-gray-100 hover:text-[#2DD4BF]"
                 }`}
               >
                 {link.name}
-                <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-teal-700 group-hover:w-full transition-all duration-300" />
+                <span
+                  className={`absolute -bottom-0.5 left-0 w-0 h-px group-hover:w-full transition-all duration-300 ${
+                    isDocked ? "bg-teal-700" : "bg-[#2DD4BF]"
+                  }`}
+                />
               </Link>
             ))}
           </nav>
